@@ -1,0 +1,91 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Dashboard - SCMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+  <nav class="bg-gradient-to-r from-indigo-600 to-purple-600 shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center font-bold text-purple-600">📚</div>
+        <span class="text-xl font-bold">SCMS Dashboard</span>
+      </div>
+      <div class="space-x-4">
+        <a href="courses.html" class="px-4 py-2 rounded-lg hover:bg-white hover:text-purple-600 transition">Courses</a>
+        <a href="add-course.html" class="px-4 py-2 rounded-lg hover:bg-white hover:text-purple-600 transition">Add Course</a>
+        <a href="admin.html" class="px-4 py-2 rounded-lg hover:bg-white hover:text-purple-600 transition">Admin</a>
+        <a href="profile.html" class="px-4 py-2 rounded-lg hover:bg-white hover:text-purple-600 transition">Profile</a>
+      </div>
+    </div>
+  </nav>
+  
+  <div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">Dashboard</h1>
+      <p class="text-gray-400">Welcome back! Here's an overview of your SCMS platform</p>
+    </div>
+    
+    <div id="stats" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"></div>
+    
+    <div class="bg-gradient-to-br from-slate-800 to-slate-700 p-8 rounded-xl shadow-lg border border-slate-600">
+      <h2 class="text-xl font-bold mb-4">Platform Analytics</h2>
+      <canvas id="chart" height="80"></canvas>
+    </div>
+  </div>
+  
+  <script>
+  async function load() {
+    const token = localStorage.getItem('token');
+    const res = await fetch('/api/analytics/summary', { headers: { Authorization: 'Bearer '+token } });
+    if (!res.ok) return document.getElementById('stats').innerText = 'Unauthorized - please login';
+    const s = await res.json();
+    const container = document.getElementById('stats');
+    container.innerHTML = `
+      <div class="bg-gradient-to-br from-indigo-500/20 to-indigo-600/10 p-6 rounded-xl border border-indigo-500/50 shadow-lg">
+        <div class="text-sm text-gray-300 mb-2">👥 Total Users</div>
+        <div class="text-3xl font-bold text-indigo-300">${s.totalUsers}</div>
+      </div>
+      <div class="bg-gradient-to-br from-purple-500/20 to-purple-600/10 p-6 rounded-xl border border-purple-500/50 shadow-lg">
+        <div class="text-sm text-gray-300 mb-2">📖 Total Courses</div>
+        <div class="text-3xl font-bold text-purple-300">${s.totalCourses}</div>
+      </div>
+      <div class="bg-gradient-to-br from-pink-500/20 to-pink-600/10 p-6 rounded-xl border border-pink-500/50 shadow-lg">
+        <div class="text-sm text-gray-300 mb-2">📝 Total Enrollments</div>
+        <div class="text-3xl font-bold text-pink-300">${s.totalEnrollments}</div>
+      </div>
+      <div class="bg-gradient-to-br from-green-500/20 to-green-600/10 p-6 rounded-xl border border-green-500/50 shadow-lg">
+        <div class="text-sm text-gray-300 mb-2">✓ Completed</div>
+        <div class="text-3xl font-bold text-green-300">${s.completed}</div>
+      </div>
+    `;
+    // chart
+    const ctx = document.getElementById('chart').getContext('2d');
+    new Chart(ctx, { 
+      type: 'bar', 
+      data: { 
+        labels:['Users','Courses','Enrollments','Completed'], 
+        datasets:[{ 
+          label:'Platform Metrics', 
+          data:[s.totalUsers,s.totalCourses,s.totalEnrollments,s.completed], 
+          backgroundColor:['#6366F1','#A855F7','#EC4899','#10B981'],
+          borderColor:['#818CF8','#D8B4FE','#F472B6','#6EE7B7'],
+          borderWidth: 2,
+          borderRadius: 8
+        }]
+      }, 
+      options: { 
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: { legend: { display: true, labels: { color: '#D1D5DB' } } },
+        scales: { y: { beginAtZero: true, ticks: { color: '#D1D5DB' }, grid: { color: '#374151' } }, x: { ticks: { color: '#D1D5DB' }, grid: { color: '#374151' } } }
+      } 
+    });
+  }
+  load();
+  </script>
+</body>
+</html>

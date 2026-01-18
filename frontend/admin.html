@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Admin Panel - SCMS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 min-h-screen text-white">
+  <nav class="bg-gradient-to-r from-indigo-600 to-purple-600 shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 bg-white rounded-lg flex items-center justify-center font-bold text-purple-600">👨‍💼</div>
+        <span class="text-xl font-bold">Admin Panel</span>
+      </div>
+      <div class="space-x-4">
+        <a href="dashboard.html" class="px-4 py-2 rounded-lg hover:bg-white hover:text-purple-600 transition">Dashboard</a>
+        <a href="profile.html" class="px-4 py-2 rounded-lg hover:bg-white hover:text-purple-600 transition">Profile</a>
+      </div>
+    </div>
+  </nav>
+  
+  <div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="mb-8">
+      <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">User Management</h1>
+      <p class="text-gray-400">Manage all users and their roles</p>
+    </div>
+    
+    <div class="bg-gradient-to-br from-slate-800 to-slate-700 rounded-xl shadow-lg border border-slate-600 overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="bg-gradient-to-r from-indigo-600 to-purple-600">
+              <th class="px-6 py-4 text-left">👤 Name</th>
+              <th class="px-6 py-4 text-left">📧 Email</th>
+              <th class="px-6 py-4 text-left">🎯 Role</th>
+              <th class="px-6 py-4 text-center">⚙️ Actions</th>
+            </tr>
+          </thead>
+          <tbody id="users" class="divide-y divide-slate-600"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  
+  <script>
+  async function load(){
+    const token = localStorage.getItem('token');
+    const res = await fetch('/api/admin/users', { headers: { Authorization: 'Bearer '+token } });
+    if(!res.ok) return document.getElementById('users').innerHTML='<tr><td colspan="4" class="text-center py-8 text-red-400">Unauthorized - admin access required</td></tr>';
+    const users = await res.json();
+    const container = document.getElementById('users');
+    container.innerHTML = '';
+    users.forEach(u=>{
+      const roleColors = { student: 'bg-blue-500/20 text-blue-300', instructor: 'bg-purple-500/20 text-purple-300', admin: 'bg-red-500/20 text-red-300' };
+      const tr = document.createElement('tr');
+      tr.className = 'hover:bg-slate-700/50 transition';
+      tr.innerHTML = `
+        <td class="px-6 py-4 font-semibold">${u.name}</td>
+        <td class="px-6 py-4 text-gray-300">${u.email}</td>
+        <td class="px-6 py-4">
+          <select data-id="${u._id}" class="bg-slate-600 border border-slate-500 text-white px-3 py-1 rounded focus:outline-none focus:border-indigo-500">
+            <option value="student">👨‍🎓 Student</option>
+            <option value="instructor">👨‍🏫 Instructor</option>
+            <option value="admin">👨‍💼 Admin</option>
+          </select>
+        </td>
+        <td class="px-6 py-4 text-center">
+          <button data-id="${u._id}" class="del bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded transition">🗑️ Delete</button>
+        </td>
+      `;
+      container.appendChild(tr);
+      tr.querySelector('select').value = u.role;
+    });
+    container.querySelectorAll('select').forEach(sel=>sel.addEventListener('change', async (e)=>{
+      const id = e.target.dataset.id; const role = e.target.value; const token = localStorage.getItem('token');
+      await fetch('/api/admin/users/'+id+'/role', { method:'PUT', headers: { 'Content-Type':'application/json', Authorization: 'Bearer '+token }, body: JSON.stringify({ role }) });
+      alert('✓ Role updated');
+    }));
+    container.querySelectorAll('.del').forEach(btn=>btn.addEventListener('click', async (e)=>{
+      const id = e.target.dataset.id; const token = localStorage.getItem('token');
+      if(!confirm('Are you sure? This action cannot be undone.')) return; 
+      const res = await fetch('/api/admin/users/'+id, { method:'DELETE', headers: { Authorization: 'Bearer '+token } }); 
+      if(res.ok) { alert('✓ User deleted'); load(); } else alert('Failed to delete');
+    }));
+  }
+  load();
+  </script>
+</body>
+</html>

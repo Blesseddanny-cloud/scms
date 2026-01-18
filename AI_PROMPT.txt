@@ -1,0 +1,5 @@
+AI Prompt for Full SCMS Implementation
+
+Goal: Build a fully functional Smart Course Management System (SCMS) using Node.js + Express (backend), MongoDB (database), HTML/CSS/JavaScript (frontend), with optional modern styling using Tailwind CSS or Bootstrap. Include all core LMS features: user management, login portal, role-based access (student, instructor, admin), course management, enrollment tracking, assessments, content management, notifications, and analytics. Make the code modular, clean, and scalable.
+
+... (full prompt pasted by user) ...
